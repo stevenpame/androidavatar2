@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+        iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+    <iframe id="rpm-frame" src="" allow="camera; microphone; sc-gestures"></iframe>
+
+    <script>
+        const frame = document.getElementById('rpm-frame');
+        
+        function loadAvatar(url) {
+            frame.src = url;
+        }
+
+        function setMouthOpen(value) {
+            if (frame.contentWindow) {
+                // Comando directo para mover la boca en Ready Player Me
+                frame.contentWindow.postMessage(JSON.stringify({
+                    type: 'v1.expression',
+                    data: { expression: 'vowel_a', value: value }
+                }), '*');
+            }
+        }
+    </script>
+</body>
+</html>

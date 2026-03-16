@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:forceDarkAllowed="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AVI">
+        <activity
+            android:name=".activity_info_programas"
+            android:exported="false" />
+        <activity
+            android:name=".controller.RankingProgramas"
+            android:exported="false" />
+        <activity
+            android:name=".controller.ARActivity"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.NoActionBar" />
+        <activity
+            android:name=".controller.PretestActivity"
+            android:exported="false" />
+        <activity
+            android:name=".controller.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".controller.Mapa"
+            android:exported="false" />
+        <activity
+            android:name=".controller.Resultados"
+            android:exported="false" />
+        <activity
+            android:name=".controller.BienvenidaTest"
+            android:exported="false" />
+        <activity
+            android:name=".controller.Test"
+            android:exported="false" />
+        <activity
+            android:name=".controller.Programas"
+            android:exported="false" />
+        <activity
+            android:name=".controller.User"
+            android:exported="false" />
+        <activity
+            android:name=".controller.Principal"
+            android:exported="false" />
+        <activity
+            android:name=".controller.IniciarSesion"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".controller.Registro"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+
+</manifest>

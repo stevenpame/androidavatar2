@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/fondo_gmn"
+    tools:context=".controller.Test">
+
+    <!-- Avatar grande como en Resultados -->
+    <WebView
+        android:id="@+id/avatarWebView"
+        android:layout_width="320dp"
+        android:layout_height="320dp"
+        android:layout_marginTop="10dp"
+        android:background="@android:color/transparent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_boton_acceso"
+        app:layout_constraintTop_toBottomOf="@id/avatarWebView"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <!-- Contador -->
+            <TextView
+                android:id="@+id/txtContador"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Pregunta 1 de 10"
+                android:textSize="16sp"
+                android:textColor="#555555"
+                android:gravity="center"
+                android:paddingBottom="12dp"/>
+
+            <ProgressBar
+                android:id="@+id/progressTest"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginBottom="20dp"
+                android:max="100"
+                android:progress="10"
+                android:progressTint="@color/violeta"
+                android:progressBackgroundTint="#E0E0E0"/>
+
+            <TextView
+                android:id="@+id/txtPregunta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Cargando pregunta..."
+                android:textColor="#000000"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:paddingBottom="24dp"/>
+
+            <ImageView
+                android:id="@+id/imgLoader"
+                android:layout_width="150dp"
+                android:layout_height="150dp"
+                android:layout_gravity="center"
+                android:layout_marginBottom="20dp"
+                android:visibility="gone"/>
+
+            <Button
+                android:id="@+id/btn5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="😍 Me encanta"
+                android:textSize="18sp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/btn_meencanta"
+                android:backgroundTint="@null"
+                app:backgroundTint="@null"/>
+
+            <Button
+                android:id="@+id/btn4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="🙂 Me gusta"
+                android:textSize="18sp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/btn_megusta"
+                android:backgroundTint="@null"
+                app:backgroundTint="@null"/>
+
+            <Button
+                android:id="@+id/btn3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="😐 Neutral"
+                android:textSize="18sp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/btn_neutral"
+                android:backgroundTint="@null"
+                app:backgroundTint="@null"/>
+
+            <Button
+                android:id="@+id/btn2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="🙁 No me gusta"
+                android:textSize="18sp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/btn_nomegusta"
+                android:backgroundTint="@null"
+                app:backgroundTint="@null"/>
+
+            <Button
+                android:id="@+id/btn1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="😡 Odio esto"
+                android:textSize="18sp"
+                android:layout_marginBottom="20dp"
+                android:background="@drawable/btn_odioesto"
+                android:backgroundTint="@null"
+                app:backgroundTint="@null"/>
+
+        </LinearLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>
