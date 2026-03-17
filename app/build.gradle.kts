@@ -18,6 +18,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Actualización del NDK a la versión estable más reciente
+    ndkVersion = "29.0.14206865"
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -32,10 +35,16 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
+    // Compatibilidad con 16 KB Page Size
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
 }
 
 dependencies {
-
     // AndroidX básicas
     implementation(libs.appcompat)
     implementation(libs.material)
@@ -67,6 +76,6 @@ dependencies {
     // Cloudinary
     implementation("com.cloudinary:cloudinary-android:2.3.1")
 
-    // Material actualizado (evita duplicados con libs.material si ya lo tienes en version catalog)
+    // Material actualizado
     implementation("com.google.android.material:material:1.11.0")
 }

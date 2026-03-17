@@ -14,35 +14,47 @@
         android:textSize="26sp"
         android:textStyle="bold"
         android:textColor="@color/white"
-        android:layout_marginTop="60dp"
+        android:layout_marginTop="40dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <de.hdodenhof.circleimageview.CircleImageView
-        android:id="@+id/imgPerfil"
-        android:layout_width="140dp"
-        android:layout_height="140dp"
-        android:layout_marginTop="20dp"
-        android:src="@drawable/ic_user_md"
-        android:scaleType="centerCrop"
-        civ:civ_border_width="3dp"
-        civ:civ_border_color="@color/white"
+    <!-- WebView para el Avatar que habla al tocar -->
+    <WebView
+        android:id="@+id/avatarWebView"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_marginTop="10dp"
+        android:background="@android:color/transparent"
         app:layout_constraintTop_toBottomOf="@id/textView4"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <de.hdodenhof.circleimageview.CircleImageView
+        android:id="@+id/imgPerfil"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="150dp"
+        android:layout_marginEnd="100dp"
+        android:src="@drawable/ic_user_md"
+        android:scaleType="centerCrop"
+        civ:civ_border_width="2dp"
+        civ:civ_border_color="@color/white"
+        android:elevation="5dp"
+        app:layout_constraintTop_toBottomOf="@id/textView4"
         app:layout_constraintEnd_toEndOf="parent"/>
 
     <LinearLayout
         android:id="@+id/LLeditperfil"
         android:layout_width="300dp"
         android:layout_height="60dp"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="20dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:padding="15dp"
         android:background="@drawable/bg_boton_acceso"
         android:clickable="true"
-        app:layout_constraintTop_toBottomOf="@id/imgPerfil"
+        app:layout_constraintTop_toBottomOf="@id/avatarWebView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -66,15 +78,16 @@
         android:text="Preferencias"
         android:textSize="18sp"
         android:textColor="@color/white"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="15dp"
         app:layout_constraintTop_toBottomOf="@id/LLeditperfil"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
     <LinearLayout
+        android:id="@+id/LLnotificaciones"
         android:layout_width="300dp"
         android:layout_height="60dp"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="15dp"
         android:background="@drawable/bg_boton_acceso"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -100,13 +113,12 @@
         android:id="@+id/btncerrarsesion"
         android:layout_width="200dp"
         android:layout_height="50dp"
-        android:layout_marginTop="160dp"
+        android:layout_marginTop="30dp"
         android:background="@drawable/btncerrar"
         android:text="Cerrar Sesión"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/textView5" />
+        app:layout_constraintTop_toBottomOf="@id/LLnotificaciones" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -139,7 +151,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#80000000"
-        android:visibility="gone">
+        android:visibility="gone"
+        android:elevation="10dp">
 
         <LinearLayout
             android:layout_width="300dp"

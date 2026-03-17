@@ -5,12 +5,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.Html;
+import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
-import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -37,6 +36,8 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class Test extends AppCompatActivity {
+
+    private static final String TAG = "TEST_ACTIVITY";
 
     TextView txtPregunta, txtContador;
     ImageView imgLoader;
@@ -77,7 +78,18 @@ public class Test extends AppCompatActivity {
         btn2 = findViewById(R.id.btn2);
         btn1 = findViewById(R.id.btn1);
 
-        configurarWebView();
+        // ✅ Integración de AvatarHelper
+        AvatarHelper.setupAvatar(avatarWebView);
+
+        // ✅ Interactividad Táctil: Hablar al tocar el avatar
+        avatarWebView.setOnTouchListener((v, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
+                AvatarHelper.setSpeaking(avatarWebView, true);
+                handler.postDelayed(() -> AvatarHelper.setSpeaking(avatarWebView, false), 3000);
+                v.performClick();
+            }
+            return false;
+        });
 
         fadeIn = AnimationUtils.loadAnimation(this, R.anim.fade_in);
 
@@ -95,31 +107,6 @@ public class Test extends AppCompatActivity {
         btn1.setOnClickListener(v -> responder(1));
     }
 
-    private void configurarWebView() {
-        WebSettings settings = avatarWebView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        
-        avatarWebView.setBackgroundColor(0);
-        
-        // 🚀 CAMBIO PARA EL ERROR "BAD ALLOC": Forzamos Software para evitar que la GPU Mali falle
-        avatarWebView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-
-        avatarWebView.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                // Simplificamos la URL: Menor calidad para evitar que crashee
-                String avatarId = "64b56f8f7c9e5a1b2c3d4e5f"; 
-                String rpmUrl = "https://models.readyplayer.me/" + avatarId + ".html?v=1&frameApi&quality=low";
-                avatarWebView.evaluateJavascript("loadAvatar('" + rpmUrl + "')", null);
-            }
-        });
-        avatarWebView.loadUrl("file:///android_asset/src/avatar_handler.html");
-    }
-
     private void iniciarRIASEC(){
         riasecScores.setR(0);
         riasecScores.setI(0);
@@ -130,6 +117,9 @@ public class Test extends AppCompatActivity {
     }
 
     private void cargarPregunta(){
+        mostrarLoader(true);
+        ocultarPregunta();
+
         TestApi api = RetrofitClient.getClient().create(TestApi.class);
         NextQuestionRequest request = new NextQuestionRequest(1, riasecScores, sessionId);
 
@@ -141,7 +131,6 @@ public class Test extends AppCompatActivity {
                     preguntaId = pregunta.getId();
                     categoriaActual = pregunta.getCategory();
 
-                    // Formato HTML
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
                         txtPregunta.setText(Html.fromHtml(pregunta.getQuestion(), Html.FROM_HTML_MODE_LEGACY));
                     } else {
@@ -152,35 +141,20 @@ public class Test extends AppCompatActivity {
 
                     actualizarProgreso();
                     mostrarPregunta();
-                    animarBoca(true);
+
+                    // ✅ Habla Automática al cargar nueva pregunta
+                    AvatarHelper.setSpeaking(avatarWebView, true);
+                    handler.postDelayed(() -> AvatarHelper.setSpeaking(avatarWebView, false), 2500);
                 } else {
-                    Toast.makeText(Test.this, "No se pudo cargar pregunta", Toast.LENGTH_LONG).show();
+                    Toast.makeText(Test.this, "Error cargando pregunta", Toast.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(Call<QuestionResponse> call, Throwable t) {
-                Toast.makeText(Test.this, "Error cargando pregunta", Toast.LENGTH_LONG).show();
+                Toast.makeText(Test.this, "Error de red", Toast.LENGTH_LONG).show();
             }
         });
-    }
-
-    private void animarBoca(boolean hablar) {
-        if (!hablar) {
-            avatarWebView.evaluateJavascript("setMouthOpen(0)", null);
-            return;
-        }
-        new Thread(() -> {
-            try {
-                // Simulación sencilla de habla reduciendo mensajes a la GPU
-                for (int i = 0; i < 5; i++) {
-                    float open = (i % 2 == 0) ? 0.6f : 0.0f;
-                    runOnUiThread(() -> avatarWebView.evaluateJavascript("setMouthOpen(" + open + ")", null));
-                    Thread.sleep(200);
-                }
-                runOnUiThread(() -> avatarWebView.evaluateJavascript("setMouthOpen(0)", null));
-            } catch (InterruptedException e) { e.printStackTrace(); }
-        }).start();
     }
 
     private void responder(int valor){
@@ -200,18 +174,21 @@ public class Test extends AppCompatActivity {
         api.saveAnswer(body).enqueue(new Callback<Map<String, Object>>() {
             @Override
             public void onResponse(Call<Map<String, Object>> call, Response<Map<String, Object>> response) {
-                actualizarRIASEC(valor);
-                preguntaActual++;
-                if(preguntaActual > totalPreguntas){
-                    finalizarTest();
-                } else {
-                    cargarPregunta();
+                if (response.isSuccessful()) {
+                    actualizarRIASEC(valor);
+                    preguntaActual++;
+                    if(preguntaActual > totalPreguntas){
+                        finalizarTest();
+                    } else {
+                        cargarPregunta();
+                    }
                 }
             }
 
             @Override
             public void onFailure(Call<Map<String, Object>> call, Throwable t) {
                 Toast.makeText(Test.this, "Error guardando respuesta", Toast.LENGTH_LONG).show();
+                mostrarPregunta();
             }
         });
     }
@@ -254,7 +231,9 @@ public class Test extends AppCompatActivity {
     private void mostrarLoader(boolean mostrar){
         if(mostrar){
             imgLoader.setVisibility(View.VISIBLE);
-            Glide.with(this).asGif().load(R.drawable.loader).into(imgLoader);
+            try {
+                Glide.with(this).asGif().load(R.drawable.loader).into(imgLoader);
+            } catch (Exception e) {}
         } else {
             imgLoader.setVisibility(View.GONE);
         }
@@ -280,7 +259,7 @@ public class Test extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<ResultResponse> call, Throwable t) {
-                Toast.makeText(Test.this, "Error finalizando test", Toast.LENGTH_LONG).show();
+                Toast.makeText(Test.this, "Error al finalizar test", Toast.LENGTH_LONG).show();
             }
         });
     }

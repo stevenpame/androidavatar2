@@ -2,17 +2,15 @@ package com.pipe.avi.controller;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
-
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
-
 import com.pipe.avi.R;
+import com.pipe.avi.network.RetrofitClient;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -20,13 +18,15 @@ public class MainActivity extends AppCompatActivity {
     TextView titulo;
     ImageView gato;
     CardView cardBotones;
-
     Animation animBoton, animTitulo, animGato, animCard;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        // INICIALIZACIÓN CRÍTICA DE RETROFIT
+        RetrofitClient.init(this);
 
         btniniciosesion = findViewById(R.id.btniniciosesion);
         btnregistro = findViewById(R.id.btnregistro);
@@ -44,22 +44,14 @@ public class MainActivity extends AppCompatActivity {
         cardBotones.startAnimation(animCard);
 
         btniniciosesion.setOnClickListener(v -> {
-
-            btniniciosesion.startAnimation(animBoton);
-
-            Intent iniciosesion = new Intent(MainActivity.this, IniciarSesion.class);
-            startActivity(iniciosesion);
-
+            v.startAnimation(animBoton);
+            startActivity(new Intent(this, IniciarSesion.class));
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         });
 
         btnregistro.setOnClickListener(v -> {
-
-            btnregistro.startAnimation(animBoton);
-
-            Intent registrar = new Intent(MainActivity.this, Registro.class);
-            startActivity(registrar);
-
+            v.startAnimation(animBoton);
+            startActivity(new Intent(this, Registro.class));
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         });
     }

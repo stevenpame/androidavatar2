@@ -19,9 +19,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.AVI">
+        
+        <!-- CORREGIDO: Nombre correcto de la actividad de información -->
         <activity
-            android:name=".activity_info_programas"
+            android:name=".controller.InfoProgramas"
             android:exported="false" />
+            
         <activity
             android:name=".controller.RankingProgramas"
             android:exported="false" />
@@ -37,7 +40,6 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>

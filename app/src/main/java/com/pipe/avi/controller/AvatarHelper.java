@@ -1,27 +1,30 @@
 package com.pipe.avi.controller;
 
+import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import java.util.Locale;
 
 public class AvatarHelper {
 
     private static final String AVATAR_URL = "https://models.readyplayer.me/699da146f005c9608f5ee8aa.glb";
+    private static TextToSpeech tts;
 
     public static void setupAvatar(WebView webView) {
-        // Desactivar interacciones táctiles desde Android
-        webView.setOnTouchListener((v, event) -> true);
-        webView.setClickable(false);
-        webView.setFocusable(false);
+        if (tts == null) {
+            tts = new TextToSpeech(webView.getContext(), status -> {
+                if (status == TextToSpeech.SUCCESS) {
+                    tts.setLanguage(new Locale("es", "ES"));
+                }
+            });
+        }
 
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-
         WebSettings webSettings = webView.getSettings();
         webSettings.setJavaScriptEnabled(true);
         webSettings.setDomStorageEnabled(true);
-        webSettings.setDatabaseEnabled(true);
-
-        webView.setBackgroundColor(0); // Transparente
+        webView.setBackgroundColor(0);
 
         String html = "<!DOCTYPE html>\n" +
                 "<html>\n" +
@@ -29,74 +32,52 @@ public class AvatarHelper {
                 "    <script type=\"module\" src=\"https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js\"></script>\n" +
                 "    <style>\n" +
                 "        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }\n" +
-                "        model-viewer {\n" +
-                "            width: 100%;\n" +
-                "            height: 100%;\n" +
-                "            --poster-color: transparent;\n" +
-                "            pointer-events: none; /* Desactivar clics en CSS */\n" +
-                "        }\n" +
+                "        model-viewer { width: 100%; height: 100%; --poster-color: transparent; }\n" +
                 "    </style>\n" +
                 "</head>\n" +
                 "<body>\n" +
-                "    <model-viewer \n" +
-                "        id=\"avatar\"\n" +
-                "        src=\"" + AVATAR_URL + "\" \n" +
-                "        interaction-prompt=\"none\"\n" +
-                "        disable-zoom \n" +
-                "        camera-orbit=\"0deg 75deg 0.8m\"\n" +
-                "        camera-target=\"0m 1.6m 0m\"\n" +
-                "        field-of-view=\"35deg\"\n" +
-                "        min-camera-orbit=\"auto auto 0.8m\"\n" +
-                "        max-camera-orbit=\"auto auto 0.8m\"\n" +
-                "        min-field-of-view=\"35deg\"\n" +
-                "        max-field-of-view=\"35deg\"\n" +
-                "        exposure=\"1.2\"\n" +
-                "        shadow-intensity=\"1\">\n" +
+                "    <model-viewer id=\"avatar\" src=\"" + AVATAR_URL + "\" \n" +
+                "        interaction-prompt=\"none\" disable-zoom \n" +
+                "        camera-orbit=\"0deg 75deg 0.25m\" camera-target=\"0m 1.62m 0m\" \n" +
+                "        field-of-view=\"15deg\" exposure=\"1.2\" shadow-intensity=\"1\">\n" +
                 "    </model-viewer>\n" +
-                "\n" +
                 "    <script>\n" +
                 "        const modelViewer = document.querySelector('#avatar');\n" +
                 "        let isTalking = false;\n" +
                 "        let frameId = null;\n" +
-                "\n" +
-                "        function setTalking(talking) {\n" +
-                "            isTalking = (talking === 'true' || talking === true);\n" +
-                "            if (isTalking) {\n" +
-                "                startTalkingAnimation();\n" +
-                "            } else {\n" +
-                "                stopTalkingAnimation();\n" +
-                "            }\n" +
+                "        window.setTalking = function(talking) {\n" +
+                "            isTalking = talking;\n" +
+                "            if (isTalking) startTalkingAnimation();\n" +
+                "            else stopTalkingAnimation();\n" +
                 "        }\n" +
-                "\n" +
                 "        function startTalkingAnimation() {\n" +
                 "            if (frameId) return;\n" +
                 "            const animateMouth = () => {\n" +
                 "                if (!isTalking) return;\n" +
-                "                if (modelViewer.model) {\n" +
-                "                    const mouthTargets = [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]; \n" +
-                "                    mouthTargets.forEach(idx => {\n" +
-                "                        if (typeof modelViewer.setInfluence === 'function') {\n" +
-                "                            modelViewer.setInfluence(idx, Math.random() * 0.7);\n" +
-                "                        }\n" +
+                "                if (modelViewer.model && modelViewer.model.internals) {\n" +
+                "                    const value = 0.2 + Math.random() * 0.6;\n" +
+                "                    modelViewer.model.internals.runtime.primitiveInstances.forEach(inst => {\n" +
+                "                    if (inst.setMorphTargetWeight) {\n" +
+                "                        inst.setMorphTargetWeight('mouthOpen', value);\n" +
+                "                        inst.setMorphTargetWeight('vowel_a', value);\n" +
+                "                    }\n" +
                 "                    });\n" +
                 "                }\n" +
-                "                frameId = setTimeout(() => {\n" +
-                "                    requestAnimationFrame(animateMouth);\n" +
-                "                }, 80);\n" +
+                "                frameId = setTimeout(() => requestAnimationFrame(animateMouth), 100);\n" +
                 "            };\n" +
                 "            animateMouth();\n" +
                 "        }\n" +
-                "\n" +
                 "        function stopTalkingAnimation() {\n" +
                 "            isTalking = false;\n" +
-                "            clearTimeout(frameId);\n" +
-                "            frameId = null;\n" +
-                "            const mouthTargets = [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25];\n" +
-                "            mouthTargets.forEach(idx => {\n" +
-                "                if (typeof modelViewer.setInfluence === 'function') {\n" +
-                "                    modelViewer.setInfluence(idx, 0);\n" +
-                "                }\n" +
-                "            });\n" +
+                "            clearTimeout(frameId); frameId = null;\n" +
+                "            if (modelViewer.model && modelViewer.model.internals) {\n" +
+                "                modelViewer.model.internals.runtime.primitiveInstances.forEach(inst => {\n" +
+                "                    if (inst.setMorphTargetWeight) {\n" +
+                "                        inst.setMorphTargetWeight('mouthOpen', 0);\n" +
+                "                        inst.setMorphTargetWeight('vowel_a', 0);\n" +
+                "                    }\n" +
+                "                });\n" +
+                "            }\n" +
                 "        }\n" +
                 "    </script>\n" +
                 "</body>\n" +
@@ -106,6 +87,19 @@ public class AvatarHelper {
     }
 
     public static void setSpeaking(WebView webView, boolean speaking) {
-        webView.post(() -> webView.evaluateJavascript("setTalking(" + speaking + ")", null));
+        webView.post(() -> webView.evaluateJavascript("if(window.setTalking) window.setTalking(" + speaking + ")", null));
+    }
+
+    public static void speak(WebView webView, String text) {
+        if (tts != null && text != null && !text.isEmpty()) {
+            webView.evaluateJavascript("setTalking(true)", null);
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "avatar_speech");
+            new Thread(() -> {
+                while (tts.isSpeaking()) {
+                    try { Thread.sleep(100); } catch (InterruptedException e) {}
+                }
+                webView.post(() -> webView.evaluateJavascript("setTalking(false)", null));
+            }).start();
+        }
     }
 }

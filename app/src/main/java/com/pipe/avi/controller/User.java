@@ -4,8 +4,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
@@ -24,13 +22,13 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
+import com.bumptech.glide.Glide;
 import com.cloudinary.android.MediaManager;
 import com.cloudinary.android.callback.ErrorInfo;
 import com.cloudinary.android.callback.UploadCallback;
 import com.pipe.avi.R;
 import com.pipe.avi.utils.CloudinaryManager;
 
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -74,8 +72,8 @@ public class User extends AppCompatActivity {
 
         aspiranteId = getIntent().getIntExtra("aspiranteId", 0);
 
-        prefs = getSharedPreferences("USER_DATA", MODE_PRIVATE);
-        token = prefs.getString("TOKEN", "");
+        prefs = getSharedPreferences("AVI_SESSION", MODE_PRIVATE);
+        token = prefs.getString("token", "");
 
         btncerrarsesion = findViewById(R.id.btncerrarsesion);
         btnhome = findViewById(R.id.btnhome);
@@ -114,23 +112,13 @@ public class User extends AppCompatActivity {
         btnhome.postDelayed(() -> btnhome.startAnimation(slide), 300);
         btnmap.postDelayed(() -> btnmap.startAnimation(slide), 350);
 
-        // 🔹 Cargar foto guardada
+        // 🔹 Cargar foto guardada con Glide
         String fotoGuardada = prefs.getString("FOTO_PERFIL", null);
-
         if (fotoGuardada != null) {
-
-            new Thread(() -> {
-                try {
-
-                    InputStream input = new URL(fotoGuardada).openStream();
-                    Bitmap bitmap = BitmapFactory.decodeStream(input);
-
-                    runOnUiThread(() -> imgPerfil.setImageBitmap(bitmap));
-
-                } catch (Exception e){
-                    e.printStackTrace();
-                }
-            }).start();
+            Glide.with(this)
+                    .load(fotoGuardada)
+                    .placeholder(R.drawable.ic_user_md)
+                    .into(imgPerfil);
         }
 
         // 📸 Cambiar foto
@@ -298,7 +286,10 @@ public class User extends AppCompatActivity {
 
             imageUri = data.getData();
 
-            imgPerfil.setImageURI(imageUri);
+            // Usar Glide también para la previsualización local
+            Glide.with(this)
+                    .load(imageUri)
+                    .into(imgPerfil);
 
             subirImagenCloudinary(imageUri);
         }
